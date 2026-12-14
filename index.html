@@ -1,0 +1,3049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kanji Studio">
+<meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<title>Kanji Studio · 書</title>
+<style>
+:root {
+  --ink: #0b0c10;
+  --surface: #13161f;
+  --surface2: #191d29;
+  --surface3: #212636;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-hi: rgba(255, 255, 255, 0.16);
+  --paper: #f4efe6;
+  --dim: #9e998f;
+  --muted: #6e6a63;
+  --teal: #7fd3c4;
+  --teal-bg: rgba(127, 211, 196, 0.13);
+  --crimson: #e05252;
+  --crimson-soft: #ffd6d6;
+  --crimson-bg: rgba(224, 82, 82, 0.14);
+  --crimson-bd: #6e2929;
+  --sakura: #f2a7bf;
+  --gold: #e8c98a;
+  --gold-pill: rgba(232, 201, 138, 0.13);
+  --gold-bd: rgba(232, 201, 138, 0.28);
+  --sky: #8ec5ff;
+  --sky-bg: rgba(142, 197, 255, 0.13);
+  --lav: #c3b1ff;
+  --lav-bg: rgba(195, 177, 255, 0.13);
+  --green: #7ce0a3;
+  --green-bg: rgba(124, 224, 163, 0.14);
+  --jp-font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --jp-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --kr-font: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(1200px 700px at 50% -12%, #1b1e2b 0%, var(--ink) 58%);
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: var(--ui-font);
+  overscroll-behavior: none;
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+button, select, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ---------- Top Navigation Bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(11, 12, 16, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+}
+.brand-tile {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, #222638, #101219);
+  border: 1px solid rgba(224, 82, 82, 0.45);
+  display: grid;
+  place-items: center;
+  font-family: var(--jp-serif);
+  font-size: 18px;
+  color: var(--paper);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 34px;
+  transition: background 0.15s, color 0.15s;
+}
+.seg button.active {
+  background: var(--surface3);
+  color: var(--paper);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn.on {
+  background: var(--gold-pill);
+  border-color: var(--gold-bd);
+  color: var(--paper);
+}
+.pill-btn.teal-on {
+  background: var(--teal-bg);
+  border-color: rgba(127, 211, 196, 0.4);
+  color: var(--teal);
+}
+.pill-btn.crim-on {
+  background: var(--crimson-bg);
+  border-color: var(--crimson-bd);
+  color: var(--crimson-soft);
+}
+.pill-btn.primary {
+  background: linear-gradient(135deg, #2a3248, #1e2436);
+  border-color: rgba(127, 211, 196, 0.45);
+  color: var(--teal);
+}
+
+select.pill-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 7px 28px 7px 12px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239e998f' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Main Container ---------- */
+.app-main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px 16px 28px;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Welcome / Import Screen ---------- */
+.welcome-wrap {
+  max-width: 600px;
+  margin: 44px auto;
+  background: linear-gradient(165deg, rgba(25, 29, 41, 0.96), rgba(16, 18, 26, 0.98));
+  border: 1px solid var(--border-hi);
+  border-radius: 20px;
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.welcome-glyph {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 16px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #24293d, #11131b);
+  border: 1px solid rgba(224, 82, 82, 0.5);
+  display: grid;
+  place-items: center;
+  font-family: var(--jp-serif);
+  font-size: 44px;
+  color: var(--paper);
+}
+.welcome-wrap h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.welcome-wrap p {
+  color: var(--dim);
+  font-size: 14.5px;
+  line-height: 1.55;
+  margin: 0 0 22px;
+}
+.drop-zone {
+  border: 2px dashed rgba(127, 211, 196, 0.4);
+  border-radius: 16px;
+  padding: 26px 18px;
+  background: rgba(127, 211, 196, 0.05);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.drop-zone:hover, .drop-zone.drag {
+  background: rgba(127, 211, 196, 0.11);
+  border-color: var(--teal);
+}
+.drop-zone .big-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--teal);
+  color: #0b0c10;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.drop-zone .sub {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.import-status {
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--teal);
+  min-height: 20px;
+}
+
+/* ---------- WRITE MODE ---------- */
+.write-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.write-toolbar-left, .write-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.queue-chip {
+  font-size: 12.5px;
+  color: var(--dim);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.queue-chip b { color: var(--paper); }
+
+.write-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 1fr) minmax(360px, 500px);
+  gap: 16px;
+  align-items: start;
+}
+.write-grid.with-split {
+  grid-template-columns: 220px minmax(310px, 1fr) minmax(350px, 460px);
+}
+@media (max-width: 900px) {
+  .write-grid, .write-grid.with-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+/* Split Family Rail inside Write Mode */
+.split-rail {
+  max-height: 680px;
+  overflow-y: auto;
+  padding: 12px;
+}
+.split-rail h3 {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+.split-fam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.split-fam-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  text-align: left;
+}
+.split-fam-item.active {
+  border-color: var(--crimson);
+  background: var(--crimson-bg);
+}
+.split-fam-item .gk {
+  font-family: var(--jp-serif);
+  font-size: 24px;
+  line-height: 1;
+}
+.split-fam-item .meta {
+  font-size: 11.5px;
+  color: var(--dim);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.split-fam-item .meta b { color: var(--paper); display: block; font-size: 12.5px; }
+
+/* Prompt Card */
+.prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--gold-pill);
+  border: 1px solid var(--gold-bd);
+  color: var(--paper);
+}
+.tag-pill.teal {
+  background: var(--teal-bg);
+  border-color: rgba(127, 211, 196, 0.35);
+  color: var(--teal);
+}
+.tag-pill.crim {
+  background: var(--crimson-bg);
+  border-color: var(--crimson-bd);
+  color: var(--crimson-soft);
+}
+.tag-pill.dim {
+  background: var(--surface2);
+  border-color: var(--border);
+  color: var(--dim);
+}
+.tag-pill.green {
+  background: var(--green-bg);
+  border-color: rgba(124, 224, 163, 0.35);
+  color: var(--green);
+}
+
+.star-btn {
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--dim);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.star-btn.on { color: var(--gold); border-color: var(--gold-bd); background: var(--gold-pill); }
+
+.word-context {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.word-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.target-word {
+  font-family: var(--jp-font);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.blank-box {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 8px;
+  border: 2px dashed var(--gold);
+  background: rgba(232, 201, 138, 0.11);
+  color: var(--gold);
+  font-size: 24px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.blank-box.filled {
+  border-style: solid;
+  border-color: var(--teal);
+  background: var(--teal-bg);
+  color: var(--paper);
+}
+
+.word-reading-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.reading-text {
+  font-family: var(--jp-font);
+  font-size: 17px;
+  color: var(--teal);
+  font-weight: 600;
+}
+.pitch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(127, 211, 196, 0.08);
+  border: 1px solid rgba(127, 211, 196, 0.24);
+  font-size: 12px;
+  color: var(--paper);
+}
+.pitch-num {
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 11.5px;
+}
+.word-meaning {
+  font-size: 16px;
+  color: var(--paper);
+  font-weight: 500;
+  margin-top: 4px;
+}
+.kanji-cue-line {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.kanji-cue-line b { color: var(--paper); }
+
+/* CN/KR Row */
+.cnkr-rows {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lang-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.lang-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.lang-badge.cn { background: var(--lav-bg); color: var(--lav); border: 1px solid rgba(195, 177, 255, 0.28); }
+.lang-badge.kr { background: var(--teal-bg); color: var(--teal); border: 1px solid rgba(127, 211, 196, 0.28); }
+.lang-badge.on { background: var(--crimson-bg); color: var(--crimson-soft); border: 1px solid var(--crimson-bd); }
+.lang-badge.kun { background: var(--sky-bg); color: var(--sky); border: 1px solid rgba(142, 197, 255, 0.28); }
+.kr-txt { font-family: var(--kr-font); }
+.same-pill {
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--gold-pill);
+  border: 1px solid var(--gold-bd);
+  color: var(--paper);
+}
+.diff-pill {
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: rgba(224, 82, 82, 0.13);
+  border: 1px solid rgba(224, 82, 82, 0.35);
+  color: var(--gold);
+}
+
+/* Anime Sentence Card */
+.sentence-box {
+  background: linear-gradient(155deg, rgba(28, 32, 46, 0.72), rgba(18, 21, 31, 0.85));
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.sentence-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.show-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sakura);
+  letter-spacing: 0.03em;
+}
+.ex-pager {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ex-dot {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--dim);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ex-dot.active {
+  background: var(--surface3);
+  color: var(--paper);
+  border-color: var(--border-hi);
+}
+.anime-jp {
+  font-family: var(--jp-font);
+  font-size: 20px;
+  line-height: 1.85;
+  color: var(--paper);
+  word-break: break-word;
+}
+.anime-jp ruby rt {
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.anime-jp .hl-word {
+  padding: 2px 5px;
+  border-radius: 7px;
+  background: rgba(232, 201, 138, 0.13);
+  border-bottom: 2px solid var(--gold);
+}
+.anime-jp .inline-blank {
+  display: inline-block;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 5px;
+  border: 1.5px dashed var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+}
+.anime-jp .inline-blank.filled {
+  border-style: solid;
+  border-color: var(--teal);
+  background: var(--teal-bg);
+  color: var(--paper);
+}
+.anime-en-wrap {
+  margin-top: 8px;
+}
+.anime-en {
+  font-size: 14px;
+  color: var(--dim);
+  line-height: 1.45;
+  font-style: italic;
+}
+.en-reveal-btn {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 12.5px;
+  padding: 3px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Post-Reveal Etymology Drawer */
+.reveal-card {
+  background: var(--surface2);
+  border: 1px solid rgba(127, 211, 196, 0.25);
+  border-radius: 13px;
+  padding: 14px 16px;
+}
+.reveal-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.reveal-char {
+  font-family: var(--jp-serif);
+  font-size: 56px;
+  line-height: 1.02;
+  color: var(--paper);
+  flex-shrink: 0;
+}
+.reveal-reads {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.read-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.on-txt { font-family: var(--jp-font); color: var(--crimson-soft); font-weight: 600; }
+.kun-txt { font-family: var(--jp-font); color: var(--paper); }
+.kun-txt .okuri { color: var(--dim); font-size: 12.5px; }
+
+.parts-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.sec-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 7px;
+}
+.parts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.part-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.part-row.phon {
+  border-color: var(--crimson-bd);
+  background: rgba(224, 82, 82, 0.08);
+}
+.part-row.sem {
+  border-color: rgba(127, 211, 196, 0.25);
+}
+.part-glyph {
+  font-family: var(--jp-serif);
+  font-size: 21px;
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+.part-row.phon .part-glyph { color: var(--crimson); }
+.part-row.sem .part-glyph { color: var(--teal); }
+.part-role-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.part-row.phon .part-role-badge {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border: 1px solid var(--crimson-bd);
+}
+.part-row.sem .part-role-badge {
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+.part-sound-tag {
+  font-family: var(--jp-font);
+  font-weight: 700;
+  color: var(--crimson);
+  font-size: 12.5px;
+}
+.etym-note {
+  margin-top: 9px;
+  font-size: 13.5px;
+  color: var(--paper);
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.reveal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 11px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Canvas Panel ---------- */
+.canvas-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  position: sticky;
+  top: 66px;
+}
+.canvas-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stroke-counter {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--paper);
+}
+.stroke-counter span { color: var(--teal); }
+.pencil-status {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.pad-stage {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0f121a;
+  border: 1.5px solid var(--border-hi);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 14px 36px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pad-stage.shake {
+  animation: shake 0.28s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.pad-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pad-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pad-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: rgba(11, 12, 16, 0.9);
+  border: 1px solid var(--border-hi);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--paper);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.pad-toast.show { opacity: 1; }
+.pad-toast.err { border-color: var(--crimson); color: var(--crimson-soft); }
+.pad-toast.ok { border-color: var(--teal); color: var(--teal); }
+
+.canvas-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.canvas-controls-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.role-legend {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+.role-legend .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* SRS Grading Bar */
+.srs-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.srs-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.srs-btn:active { transform: scale(0.96); }
+.srs-btn small { font-size: 11px; font-weight: 500; color: var(--dim); }
+.srs-btn.again { border-color: rgba(224, 82, 82, 0.45); color: var(--crimson-soft); background: rgba(224, 82, 82, 0.11); }
+.srs-btn.hard { border-color: rgba(232, 201, 138, 0.4); color: var(--gold); background: rgba(232, 201, 138, 0.09); }
+.srs-btn.good { border-color: rgba(127, 211, 196, 0.45); color: var(--teal); background: rgba(127, 211, 196, 0.11); }
+.srs-btn.easy { border-color: rgba(124, 224, 163, 0.45); color: var(--green); background: rgba(124, 224, 163, 0.11); }
+
+.reveal-big-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 13px;
+  border: 1px solid rgba(127, 211, 196, 0.5);
+  background: linear-gradient(135deg, rgba(127, 211, 196, 0.2), rgba(127, 211, 196, 0.08));
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- EXPLORE MODE (Constellation) ---------- */
+.explore-grid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .explore-grid { grid-template-columns: 1fr; }
+}
+.search-input {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-hi);
+  background: var(--surface2);
+  color: var(--paper);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.search-input:focus { outline: none; border-color: var(--teal); }
+
+.family-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 72vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.family-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.family-item.active {
+  border-color: var(--crimson);
+  background: rgba(224, 82, 82, 0.12);
+}
+.family-item .fg {
+  font-family: var(--jp-serif);
+  font-size: 28px;
+  color: var(--crimson);
+  min-width: 34px;
+  text-align: center;
+  line-height: 1;
+}
+.family-item .finfo { flex: 1; min-width: 0; }
+.family-item .ftop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.family-item .fm { font-size: 13.5px; font-weight: 600; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.family-item .fcnt { font-size: 11.5px; color: var(--dim); background: var(--surface); padding: 2px 7px; border-radius: 99px; }
+.family-item .fsub { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+/* Constellation Hub & Nodes */
+.const-hub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 15px;
+  background: radial-gradient(600px 240px at 10% 50%, rgba(224, 82, 82, 0.16), var(--surface2) 70%);
+  border: 1px solid var(--crimson-bd);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.const-hub-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.hub-glyph {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: rgba(224, 82, 82, 0.14);
+  border: 1.5px solid var(--crimson);
+  display: grid;
+  place-items: center;
+  font-family: var(--jp-serif);
+  font-size: 40px;
+  color: var(--crimson-soft);
+}
+.hub-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+.hub-reads { display: flex; gap: 7px; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+
+.const-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+.knode {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.12s, border-color 0.15s;
+  text-align: left;
+}
+.knode:hover { transform: translateY(-2px); }
+.knode.al-exact { border-color: rgba(127, 211, 196, 0.45); }
+.knode.al-close { border-color: rgba(232, 201, 138, 0.45); }
+.knode.al-drift { border-color: rgba(224, 82, 82, 0.5); }
+.knode.al-root { border-color: var(--crimson); background: rgba(224, 82, 82, 0.08); }
+.knode-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+.knode-char {
+  font-family: var(--jp-serif);
+  font-size: 38px;
+  line-height: 1;
+  color: var(--paper);
+}
+.knode-rad {
+  font-size: 11.5px;
+  color: var(--teal);
+  background: var(--teal-bg);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.knode-m { font-size: 13.5px; font-weight: 600; color: var(--paper); }
+.knode-on { font-size: 12.5px; color: var(--crimson-soft); font-family: var(--jp-font); }
+.knode-shift { font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+.knode-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- BRIDGES MODE ---------- */
+.bridges-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.bridge-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+}
+.bcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bcard.ff { border-color: rgba(232, 201, 138, 0.35); }
+.bcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bcard-word {
+  font-family: var(--jp-font);
+  font-size: 24px;
+  font-weight: 700;
+}
+.bcard-read {
+  font-family: var(--jp-font);
+  font-size: 13.5px;
+  color: var(--teal);
+  margin-left: 7px;
+}
+.bcard-meaning {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--paper);
+}
+.bcard-note {
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.5;
+  background: var(--surface2);
+  padding: 9px 11px;
+  border-radius: 9px;
+}
+.bcard-ex {
+  font-size: 12.5px;
+  color: var(--dim);
+  border-left: 2px solid var(--sakura);
+  padding-left: 9px;
+  line-height: 1.45;
+}
+.bcard-ex b { color: var(--paper); font-family: var(--jp-font); }
+
+/* Quiz Box */
+.quiz-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  border-radius: 18px;
+  padding: 24px 22px;
+  text-align: center;
+}
+.quiz-word {
+  font-family: var(--jp-font);
+  font-size: 46px;
+  font-weight: 700;
+  margin: 10px 0 4px;
+}
+.quiz-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+.quiz-choice {
+  padding: 16px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-hi);
+  background: var(--surface2);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quiz-choice.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+.quiz-choice.wrong { border-color: var(--crimson); background: var(--crimson-bg); color: var(--crimson-soft); }
+
+/* Sound Law Cards */
+.law-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 12px;
+}
+.law-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 16px;
+}
+.law-card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--paper); }
+.law-pattern {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--gold-pill);
+  border: 1px solid var(--gold-bd);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.law-rule { font-size: 13px; color: var(--dim); line-height: 1.48; margin: 0 0 12px; }
+.law-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.law-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  min-width: 68px;
+}
+.law-chip .lk { font-family: var(--jp-serif); font-size: 22px; color: var(--paper); }
+.law-chip .lr { font-size: 10.5px; color: var(--crimson-soft); font-family: var(--jp-font); }
+.law-chip .lck { font-size: 10px; color: var(--dim); }
+
+/* ---------- Modal (Detail / Settings) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 6, 9, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.modal-box {
+  width: min(100%, 560px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.7);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.modal-head h2 { margin: 0; font-size: 18px; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: 0; }
+.setting-row .slabel { font-size: 14px; font-weight: 600; }
+.setting-row .sdesc { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-tile">書</div>
+    <span>Kanji Studio</span>
+  </div>
+  <nav class="seg" id="mainNav">
+    <button data-tab="write" class="active">Write</button>
+    <button data-tab="explore">Explore</button>
+    <button data-tab="bridges">Bridges</button>
+  </nav>
+  <div class="top-actions">
+    <button class="pill-btn" id="btnCnKr" title="Show or hide Mandarin CN & Korean KR cues">CN / KR: On</button>
+    <button class="pill-btn" id="btnDataModal" title="Import data pack & settings">⚙ Data</button>
+  </div>
+</header>
+
+<main class="app-main">
+  <!-- WELCOME / FIRST-TIME IMPORT -->
+  <section id="viewWelcome" class="welcome-wrap hidden">
+    <div class="welcome-glyph">書</div>
+    <h1>Kanji Studio</h1>
+    <p>
+      Offline Apple Pencil Kanji Writing Dojo + Phonetic Constellation &amp; JP–CN–KR Bridge Explorer.
+      Import your private <b>kanji-pack.json</b> once — it saves inside this iPad app's offline storage so you can delete the file from Files afterward.
+    </p>
+    <div class="drop-zone" id="welcomeDrop">
+      <div class="big-cta">＋ Import kanji-pack.json</div>
+      <div class="sub">Tap to pick from On My iPad / iCloud Drive, or drag &amp; drop here</div>
+    </div>
+    <div class="import-status" id="welcomeStatus"></div>
+  </section>
+
+  <!-- MODE 1: WRITE (APPLE PENCIL DOJO) -->
+  <section id="viewWrite" class="hidden">
+    <div class="write-toolbar">
+      <div class="write-toolbar-left">
+        <select class="pill-select" id="selDeck">
+          <option value="due">Daily Review (Due + New)</option>
+          <option value="anki_seen">My Anki Seen</option>
+          <option value="gg_order">Game Gengo Study Order</option>
+          <option value="freq_500">Top 500 Frequency</option>
+          <option value="freq_1000">Frequency 501–1,000</option>
+          <option value="freq_2000">Frequency 1,001–2,000</option>
+          <option value="starred">Starred Kanji</option>
+        </select>
+        <select class="pill-select" id="selShow" title="Filter by anime show">
+          <option value="">All Shows</option>
+        </select>
+        <span class="queue-chip" id="queueChip">Loading…</span>
+      </div>
+      <div class="write-toolbar-right">
+        <div class="seg" id="writeModeSeg">
+          <button data-wmode="guided" class="active">Guided</button>
+          <button data-wmode="freehand">Freehand</button>
+        </div>
+        <button class="pill-btn" id="btnSplitToggle" title="Show phonetic family side-by-side">Split</button>
+        <button class="pill-btn" id="btnNextKanji">Skip →</button>
+      </div>
+    </div>
+
+    <div class="write-grid" id="writeGrid">
+      <!-- Optional Landscape Split Phonetic Rail -->
+      <aside class="panel split-rail hidden" id="splitRail">
+        <h3 id="splitRailTitle">Phonetic Family</h3>
+        <div class="split-fam-list" id="splitFamList"></div>
+      </aside>
+
+      <!-- Left: Real Anime Sentence + Word-in-Context Prompt -->
+      <div class="panel" id="promptPanel">
+        <div class="prompt-head">
+          <div class="badges" id="promptBadges"></div>
+          <button class="star-btn" id="btnStar" title="Star this kanji">☆</button>
+        </div>
+
+        <div class="word-context" id="wordContextBox"></div>
+
+        <div class="sentence-box" id="sentenceBox"></div>
+
+        <div class="reveal-card hidden" id="revealCard"></div>
+      </div>
+
+      <!-- Right: Apple Pencil Calligraphy Canvas -->
+      <div class="panel canvas-panel">
+        <div class="canvas-head">
+          <div class="stroke-counter" id="strokeCounter">Stroke <span>0 / 0</span></div>
+          <div class="pencil-status" id="pencilStatus">Apple Pencil &amp; Touch ready</div>
+        </div>
+
+        <div class="pad-stage" id="padStage">
+          <!-- Guide grid + KanjiVG ghost + animated/revealed strokes -->
+          <svg class="pad-svg-layer" id="padSvg" viewBox="0 0 109 109" preserveAspectRatio="xMidYMid meet">
+            <g stroke="rgba(255,255,255,0.085)" stroke-width="0.6" stroke-dasharray="2.5 2.5" fill="none">
+              <line x1="54.5" y1="0" x2="54.5" y2="109" />
+              <line x1="0" y1="54.5" x2="109" y2="54.5" />
+              <line x1="0" y1="0" x2="109" y2="109" stroke="rgba(255,255,255,0.035)" />
+              <line x1="109" y1="0" x2="0" y2="109" stroke="rgba(255,255,255,0.035)" />
+            </g>
+            <g id="svgGhost" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+            <g id="svgDone" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+            <g id="svgHint" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+          </svg>
+          <canvas class="pad-canvas" id="padCanvas"></canvas>
+          <div class="pad-toast" id="padToast"></div>
+        </div>
+
+        <div class="role-legend hidden" id="roleLegend">
+          <span><i class="dot" style="background:var(--crimson)"></i>Sound part</span>
+          <span><i class="dot" style="background:var(--teal)"></i>Radical</span>
+          <span><i class="dot" style="background:var(--paper)"></i>Other</span>
+        </div>
+
+        <div class="canvas-controls">
+          <div class="canvas-controls-group">
+            <button class="pill-btn" id="btnUndo">↶ Undo</button>
+            <button class="pill-btn" id="btnClear">✕ Clear</button>
+            <button class="pill-btn" id="btnHint">💡 Hint</button>
+            <button class="pill-btn" id="btnAnimate">▶ Animate</button>
+          </div>
+          <div class="canvas-controls-group">
+            <button class="pill-btn" id="btnGuide">Guide: Faint</button>
+            <button class="pill-btn" id="btnPencilOnly">Pencil Only</button>
+          </div>
+        </div>
+
+        <button class="reveal-big-btn hidden" id="btnRevealFreehand">Reveal &amp; Compare Calligraphy</button>
+
+        <div class="srs-bar hidden" id="srsBar">
+          <button class="srs-btn again" data-grade="1">Again<small>1m</small></button>
+          <button class="srs-btn hard" data-grade="2">Hard<small>12h</small></button>
+          <button class="srs-btn good" data-grade="3">Good<small>1d</small></button>
+          <button class="srs-btn easy" data-grade="4">Easy<small>4d</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODE 2: EXPLORE (PHONETIC CONSTELLATION) -->
+  <section id="viewExplore" class="hidden">
+    <div class="explore-grid">
+      <div class="panel">
+        <input type="search" class="search-input" id="exploreSearch" placeholder="Search kanji, sound part, ON, English, pinyin, Hangul…">
+        <div class="family-list" id="familyList"></div>
+      </div>
+      <div class="panel" id="constellationStage"></div>
+    </div>
+  </section>
+
+  <!-- MODE 3: BRIDGES (JP-CN-KR ORIGIN BRIDGES, COGNATES, QUIZ, SOUND LAWS) -->
+  <section id="viewBridges" class="hidden">
+    <div class="bridges-subbar">
+      <div class="seg" id="bridgeSubSeg">
+        <button data-bsub="origins" class="active">Origin Bridges</button>
+        <button data-bsub="traps">False-Friend Traps</button>
+        <button data-bsub="same">✓ Same Cognates</button>
+        <button data-bsub="quiz">Bridge Blitz Quiz</button>
+        <button data-bsub="laws">ON↔CN↔KR Laws</button>
+      </div>
+      <div class="top-actions" id="bridgeFilters">
+        <select class="pill-select" id="selOriginTag">
+          <option value="">All Origins</option>
+          <option value="FF">False Friends Only</option>
+          <option value="CN">Classical CN</option>
+          <option value="Buddhist">Buddhist</option>
+          <option value="JP">JP-Coined / Ateji</option>
+        </select>
+        <input type="search" class="search-input" id="bridgeSearch" style="width:220px;margin:0;" placeholder="Filter words…">
+      </div>
+    </div>
+    <div id="bridgesContent"></div>
+  </section>
+</main>
+
+<!-- Hidden file inputs -->
+<input type="file" id="packFileInput" accept=".json,application/json" class="hidden">
+<input type="file" id="backupFileInput" accept=".json,application/json" class="hidden">
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     1. IndexedDB Persistence (Private offline storage on iPad)
+     ===================================================================== */
+  const DB_NAME = 'KanjiStudioDB';
+  const DB_VER = 1;
+  let dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+
+  async function dbGet(key) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('kv', 'readonly');
+      const req = tx.objectStore('kv').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbSet(key, val) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  /* =====================================================================
+     2. Global App State
+     ===================================================================== */
+  let STROKES = {};
+  let PACK = null;
+  let SRS = {};        // kanji -> { ivl, ease, reps, due, lapses }
+  let STARS = {};      // kanji -> 1
+  let PREFS = {
+    cnkr: true,
+    writeMode: 'guided',   // 'guided' | 'freehand'
+    guide: 'faint',        // 'off' | 'faint' | 'full'
+    pencilOnly: false,
+    furigana: true,
+    colorRoles: true,
+    split: false,
+    deck: 'due',
+    show: '',
+  };
+
+  let activeTab = 'write';
+  let activeQueue = [];
+  let customQueueLabel = '';
+  let currentIdx = 0;
+  let currentKanji = '';
+  let currentExIdx = 0;
+  let isRevealed = false;
+  let showEnglish = false;
+
+  // Explore state
+  let activeFamilyGlyph = '';
+  // Bridges state
+  let activeBridgeSub = 'origins';
+  let quizPool = [];
+  let quizIdx = 0;
+  let quizStreak = 0;
+  let quizAnswered = false;
+
+  // Canvas / Guided state
+  let strokeSamples = [];     // [{ pts: [[x,y]...], len, role, d }]
+  let completedStrokes = 0;
+  let freehandStrokes = [];   // [ [{x,y,p}...] ]
+  let activeStroke = null;
+  let activePointerId = null;
+  let animTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* =====================================================================
+     3. Pitch Curve SVG + Kun/Reading Formatters (Game Gengo parity)
+     ===================================================================== */
+  const SMALL_KANA = new Set('ゃゅょぁぃぅぇぉャュョァィゥェォ');
+  function splitMora(kana) {
+    const out = [];
+    for (const ch of String(kana || '')) {
+      if (SMALL_KANA.has(ch) && out.length) out[out.length - 1] += ch;
+      else out.push(ch);
+    }
+    return out;
+  }
+
+  function renderPitchPill(reading, pa) {
+    if (!reading || !pa || !pa.length) return '';
+    const pos = pa[0];
+    const morae = splitMora(reading);
+    if (!morae.length) return '';
+    const n = morae.length;
+    const levels = [];
+    for (let i = 0; i < n; i++) {
+      if (pos === 0) levels.push(i === 0 ? 0 : 1);
+      else if (pos === 1) levels.push(i === 0 ? 1 : 0);
+      else levels.push(i === 0 ? 0 : (i < pos ? 1 : 0));
+    }
+    // Particle level after word
+    const partLvl = (pos === 0) ? 1 : 0;
+    const step = 11;
+    const w = (n + 1) * step + 4;
+    const h = 16;
+    const yHi = 4, yLo = 12.5;
+    let pts = [];
+    for (let i = 0; i < n; i++) pts.push(`${(i * step + 5).toFixed(1)},${levels[i] ? yHi : yLo}`);
+    pts.push(`${(n * step + 5).toFixed(1)},${partLvl ? yHi : yLo}`);
+
+    let dropLine = '';
+    if (pos >= 1 && pos <= n) {
+      const x1 = (pos - 1) * step + 5;
+      const x2 = pos * step + 5;
+      dropLine = `<line x1="${x1}" y1="${yHi}" x2="${x2}" y2="${yLo}" stroke="#e05252" stroke-width="2" />`;
+    }
+    const dots = levels.map((lv, i) => {
+      const cx = i * step + 5, cy = lv ? yHi : yLo;
+      const fill = (pos === i + 1) ? '#e05252' : '#7fd3c4';
+      return `<circle cx="${cx}" cy="${cy}" r="2.1" fill="${fill}" />`;
+    }).join('');
+    const pDot = `<circle cx="${n * step + 5}" cy="${partLvl ? yHi : yLo}" r="1.8" fill="none" stroke="#9e998f" stroke-width="1.2" />`;
+
+    return `<span class="pitch-pill" title="Wadoku pitch accent [${pos}]">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#7fd3c4" stroke-width="1.6" stroke-linejoin="round" />
+        ${dropLine}${dots}${pDot}
+      </svg>
+      <span class="pitch-num">[${pos}]</span>
+    </span>`;
+  }
+
+  function formatKun(kunArr) {
+    return (kunArr || []).map((k) => {
+      if (k.includes('.')) {
+        const [stem, ok] = k.split('.');
+        return `${esc(stem)}<span class="okuri">(${esc(ok)})</span>`;
+      }
+      return esc(k);
+    }).join(' <span style="color:var(--muted)">·</span> ');
+  }
+
+  function renderCnKrRows(zh, kr, kanjiInfo) {
+    if (!PREFS.cnkr) return '';
+    const rows = [];
+    if (zh && zh.length >= 3) {
+      const [py, rk, same, gloss] = zh;
+      const rkHtml = rk ? ` <span style="color:var(--dim);font-size:11.5px">#${rk.toLocaleString()}</span>` : '';
+      const badge = same
+        ? `<span class="same-pill">✓ same</span>`
+        : `<span class="diff-pill">CN: ${esc(gloss || 'diff meaning')}</span>`;
+      rows.push(`<div class="lang-row"><span class="lang-badge cn">CN</span><span>${esc(py)}${rkHtml}</span>${badge}</div>`);
+    }
+    if (kr && kr.length >= 4) {
+      const [hg, rr, rk, same, gloss] = kr;
+      const rkHtml = rk ? ` <span style="color:var(--dim);font-size:11.5px">#${rk.toLocaleString()}</span>` : '';
+      const badge = same
+        ? `<span class="same-pill">✓ same</span>`
+        : `<span class="diff-pill">KR: ${esc(gloss || 'diff meaning')}</span>`;
+      rows.push(`<div class="lang-row"><span class="lang-badge kr">KR</span><span class="kr-txt">${esc(hg)}</span> <span style="color:var(--dim)">${esc(rr)}</span>${rkHtml}${badge}</div>`);
+    }
+    if (!rows.length && kanjiInfo && (kanjiInfo.zh || kanjiInfo.kr)) {
+      const bits = [];
+      if (kanjiInfo.zh) bits.push(`<span class="lang-badge cn">CN</span> <span>${esc(kanjiInfo.zh)}</span>`);
+      if (kanjiInfo.kr) bits.push(`<span class="lang-badge kr">KR</span> <span class="kr-txt">${esc(kanjiInfo.kr)}</span>`);
+      rows.push(`<div class="lang-row">${bits.join(' <span style="color:var(--muted)">·</span> ')}</div>`);
+    }
+    return rows.length ? `<div class="cnkr-rows">${rows.join('')}</div>` : '';
+  }
+
+  /* =====================================================================
+     4. KanjiVG SVG Path Sampler & Apple Pencil Stroke Engine
+     ===================================================================== */
+  const _measureSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  _measureSvg.setAttribute('viewBox', '0 0 109 109');
+  _measureSvg.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(_measureSvg);
+
+  function sampleKanjiStrokes(ch) {
+    const entry = STROKES[ch];
+    if (!entry || !entry.d) return [];
+    const roles = entry.r || '';
+    const out = [];
+    for (let i = 0; i < entry.d.length; i++) {
+      const d = entry.d[i];
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      _measureSvg.appendChild(p);
+      let len = 0;
+      const pts = [];
+      try {
+        len = p.getTotalLength();
+        const N = 24;
+        for (let j = 0; j < N; j++) {
+          const pt = p.getPointAtLength((j / (N - 1)) * len);
+          pts.push([pt.x, pt.y]);
+        }
+      } catch (e) {
+        pts.push([54, 54]);
+      }
+      _measureSvg.removeChild(p);
+      out.push({ d, pts, len, role: roles[i] || '.' });
+    }
+    return out;
+  }
+
+  function resampleUserStroke(rawPts, N = 24) {
+    if (!rawPts.length) return [];
+    if (rawPts.length === 1) return Array.from({ length: N }, () => [rawPts[0].x, rawPts[0].y]);
+    const cum = [0];
+    for (let i = 1; i < rawPts.length; i++) {
+      const dx = rawPts[i].x - rawPts[i - 1].x;
+      const dy = rawPts[i].y - rawPts[i - 1].y;
+      cum.push(cum[i - 1] + Math.hypot(dx, dy));
+    }
+    const total = cum[cum.length - 1];
+    if (total < 0.01) return Array.from({ length: N }, () => [rawPts[0].x, rawPts[0].y]);
+    const out = [];
+    let j = 1;
+    for (let k = 0; k < N; k++) {
+      const target = (k / (N - 1)) * total;
+      while (j < cum.length - 1 && cum[j] < target) j++;
+      const seg = cum[j] - cum[j - 1] || 1;
+      const t = (target - cum[j - 1]) / seg;
+      out.push([
+        rawPts[j - 1].x + t * (rawPts[j].x - rawPts[j - 1].x),
+        rawPts[j - 1].y + t * (rawPts[j].y - rawPts[j - 1].y),
+      ]);
+    }
+    return out;
+  }
+
+  function strokeDistance(a, b, reverse = false) {
+    const N = Math.min(a.length, b.length);
+    let sum = 0;
+    for (let i = 0; i < N; i++) {
+      const pa = a[reverse ? N - 1 - i : i];
+      const pb = b[i];
+      sum += Math.hypot(pa[0] - pb[0], pa[1] - pb[1]);
+    }
+    return sum / N;
+  }
+
+  function evaluateGuidedStroke(rawPts, target) {
+    const rect = $('padCanvas').getBoundingClientRect();
+    const scale = 109 / (rect.width || 300);
+    const norm = rawPts.map((pt) => ({ x: pt.x * scale, y: pt.y * scale }));
+    const res = resampleUserStroke(norm, 24);
+    let uLen = 0;
+    for (let i = 1; i < norm.length; i++) uLen += Math.hypot(norm[i].x - norm[i - 1].x, norm[i].y - norm[i - 1].y);
+
+    const dFwd = strokeDistance(res, target.pts, false);
+    const dRev = strokeDistance(res, target.pts, true);
+    const startDist = Math.hypot(res[0][0] - target.pts[0][0], res[0][1] - target.pts[0][1]);
+    const endDist = Math.hypot(res[res.length - 1][0] - target.pts[target.pts.length - 1][0], res[res.length - 1][1] - target.pts[target.pts.length - 1][1]);
+
+    // Detect reversed stroke direction cleanly
+    if (target.len >= 18 && dRev < 21 && dRev < dFwd * 0.78) {
+      return { ok: false, reason: 'direction' };
+    }
+    const isShortDot = target.len < 16;
+    const maxAvg = isShortDot ? 26 : 22;
+    const maxStart = isShortDot ? 30 : 28;
+    const maxEnd = isShortDot ? 32 : 30;
+    const lenRatioOk = isShortDot ? (uLen <= 46) : (uLen >= target.len * 0.35 && uLen <= target.len * 2.15 + 22);
+
+    if (dFwd <= maxAvg && startDist <= maxStart && endDist <= maxEnd && lenRatioOk) {
+      return { ok: true, score: dFwd };
+    }
+    return { ok: false, reason: 'shape', dFwd, res };
+  }
+
+  function strokeColor(role, dim = false) {
+    if (!PREFS.colorRoles) return dim ? 'rgba(244,239,230,0.22)' : '#f4efe6';
+    if (role === 'p') return dim ? 'rgba(224,82,82,0.26)' : '#e05252';
+    if (role === 'r') return dim ? 'rgba(127,211,196,0.24)' : '#7fd3c4';
+    return dim ? 'rgba(244,239,230,0.20)' : '#f4efe6';
+  }
+
+  /* =====================================================================
+     5. Canvas Drawing + SVG Overlay Rendering
+     ===================================================================== */
+  let toastTimer = null;
+  function showToast(msg, cls = '') {
+    const el = $('padToast');
+    el.textContent = msg;
+    el.className = 'pad-toast show ' + cls;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function resizeCanvas() {
+    const canvas = $('padCanvas');
+    const stage = $('padStage');
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redrawInkCanvas();
+  }
+
+  function drawSingleInkStroke(ctx, pts, alpha = 1) {
+    if (!pts || !pts.length) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = `rgba(244, 239, 230, ${alpha})`;
+    ctx.fillStyle = `rgba(244, 239, 230, ${alpha})`;
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1], p1 = pts[i];
+      const press = (p1.p && p1.p > 0 && p1.p <= 1) ? p1.p : 0.55;
+      ctx.lineWidth = 4.2 + press * 5.8;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function redrawInkCanvas() {
+    const canvas = $('padCanvas');
+    const rect = canvas.getBoundingClientRect();
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const inkAlpha = (PREFS.writeMode === 'freehand' && isRevealed) ? 0.85 : 0.96;
+    for (const s of freehandStrokes) drawSingleInkStroke(ctx, s, inkAlpha);
+    if (activeStroke) drawSingleInkStroke(ctx, activeStroke, 0.98);
+  }
+
+  function renderSvgLayers() {
+    const ghostG = $('svgGhost');
+    const doneG = $('svgDone');
+    const hintG = $('svgHint');
+    ghostG.innerHTML = '';
+    doneG.innerHTML = '';
+    hintG.innerHTML = '';
+
+    const hasRoles = strokeSamples.some((s) => s.role === 'p' || s.role === 'r');
+    $('roleLegend').classList.toggle('hidden', !hasRoles || (!isRevealed && PREFS.writeMode === 'freehand'));
+
+    // Ghost guide (in Guided mode, or after Reveal in Freehand mode)
+    const showGhost = (PREFS.writeMode === 'guided' && PREFS.guide !== 'off') || (PREFS.writeMode === 'freehand' && isRevealed);
+    if (showGhost) {
+      const opacity = (PREFS.writeMode === 'freehand' && isRevealed) ? 0.58 : (PREFS.guide === 'full' ? 0.34 : 0.14);
+      strokeSamples.forEach((s) => {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', s.d);
+        p.setAttribute('stroke', (PREFS.writeMode === 'freehand' && isRevealed) ? strokeColor(s.role, false) : '#f4efe6');
+        p.setAttribute('stroke-opacity', String(opacity));
+        p.setAttribute('stroke-width', (PREFS.writeMode === 'freehand' && isRevealed) ? '3.8' : '3.6');
+        ghostG.appendChild(p);
+      });
+    }
+
+    // Completed guided strokes
+    if (PREFS.writeMode === 'guided') {
+      for (let i = 0; i < completedStrokes && i < strokeSamples.length; i++) {
+        const s = strokeSamples[i];
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', s.d);
+        p.setAttribute('stroke', strokeColor(s.role, false));
+        p.setAttribute('stroke-width', '4.2');
+        doneG.appendChild(p);
+      }
+      $('strokeCounter').innerHTML = `Stroke <span>${completedStrokes} / ${strokeSamples.length}</span>`;
+    } else {
+      $('strokeCounter').innerHTML = `Freehand · <span>${freehandStrokes.length} drawn</span> <small style="color:var(--dim)">(target ${strokeSamples.length})</small>`;
+    }
+  }
+
+  function flashHintStroke(idx) {
+    if (idx < 0 || idx >= strokeSamples.length) return;
+    const s = strokeSamples[idx];
+    const hintG = $('svgHint');
+    hintG.innerHTML = '';
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', s.d);
+    p.setAttribute('stroke', '#e8c98a');
+    p.setAttribute('stroke-width', '4.6');
+    p.setAttribute('stroke-dasharray', String(s.len + 2));
+    p.setAttribute('stroke-dashoffset', String(s.len + 2));
+    hintG.appendChild(p);
+
+    // Start dot so direction is unmistakable
+    if (s.pts.length) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', s.pts[0][0]);
+      c.setAttribute('cy', s.pts[0][1]);
+      c.setAttribute('r', '3.3');
+      c.setAttribute('fill', '#e05252');
+      hintG.appendChild(c);
+    }
+
+    const start = performance.now();
+    const dur = Math.max(360, Math.min(820, s.len * 8));
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      p.setAttribute('stroke-dashoffset', String((1 - t) * (s.len + 2)));
+      if (t < 1) requestAnimationFrame(step);
+      else setTimeout(() => { if ($('svgHint') === hintG) hintG.innerHTML = ''; }, 550);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function animateFullKanji() {
+    clearTimeout(animTimer);
+    if (!strokeSamples.length) return;
+    const hintG = $('svgHint');
+    hintG.innerHTML = '';
+    let i = 0;
+    function next() {
+      if (i >= strokeSamples.length) {
+        animTimer = setTimeout(() => { hintG.innerHTML = ''; }, 1400);
+        return;
+      }
+      const s = strokeSamples[i];
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', s.d);
+      p.setAttribute('stroke', strokeColor(s.role, false));
+      p.setAttribute('stroke-width', '4.3');
+      p.setAttribute('stroke-dasharray', String(s.len + 2));
+      p.setAttribute('stroke-dashoffset', String(s.len + 2));
+      hintG.appendChild(p);
+      const t0 = performance.now();
+      const dur = Math.max(200, Math.min(520, s.len * 5.2));
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / dur);
+        p.setAttribute('stroke-dashoffset', String((1 - t) * (s.len + 2)));
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          i++;
+          animTimer = setTimeout(next, 90);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    next();
+  }
+
+  function setupPointerEvents() {
+    const canvas = $('padCanvas');
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'pencil') {
+        $('pencilStatus').textContent = 'Apple Pencil active';
+      } else if (PREFS.pencilOnly) {
+        return;
+      }
+      if (activePointerId !== null) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      activePointerId = e.pointerId;
+      const rect = canvas.getBoundingClientRect();
+      activeStroke = [{ x: e.clientX - rect.left, y: e.clientY - rect.top, p: e.pressure || 0.55 }];
+      redrawInkCanvas();
+    }, { passive: false });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId || !activeStroke) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const coalesced = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      const events = coalesced.length ? coalesced : [e];
+      for (const ev of events) {
+        activeStroke.push({ x: ev.clientX - rect.left, y: ev.clientY - rect.top, p: ev.pressure || 0.55 });
+      }
+      redrawInkCanvas();
+    }, { passive: false });
+
+    function endStroke(e) {
+      if (e.pointerId !== activePointerId || !activeStroke) return;
+      const drawn = activeStroke;
+      activeStroke = null;
+      activePointerId = null;
+
+      if (PREFS.writeMode === 'guided') {
+        if (completedStrokes < strokeSamples.length) {
+          const target = strokeSamples[completedStrokes];
+          const res = evaluateGuidedStroke(drawn, target);
+          if (res.ok) {
+            completedStrokes++;
+            renderSvgLayers();
+            if (completedStrokes === strokeSamples.length) {
+              showToast('Complete! ✓', 'ok');
+              revealCurrentKanji();
+            }
+          } else {
+            // Check if user drew a later stroke out of order
+            let outOfOrder = -1;
+            for (let k = completedStrokes + 1; k < strokeSamples.length; k++) {
+              if (evaluateGuidedStroke(drawn, strokeSamples[k]).ok) { outOfOrder = k; break; }
+            }
+            const stage = $('padStage');
+            stage.classList.remove('shake');
+            void stage.offsetWidth;
+            stage.classList.add('shake');
+            if (res.reason === 'direction') showToast('Wrong stroke direction', 'err');
+            else if (outOfOrder >= 0) showToast(`Stroke order! Draw #${completedStrokes + 1} first`, 'err');
+            else showToast(`Try stroke #${completedStrokes + 1} again`, 'err');
+            flashHintStroke(completedStrokes);
+          }
+        }
+        redrawInkCanvas();
+      } else {
+        freehandStrokes.push(drawn);
+        renderSvgLayers();
+        redrawInkCanvas();
+      }
+    }
+
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+  }
+
+  /* =====================================================================
+     6. Offline SRS Scheduling (SM-2 style, persisted in IndexedDB)
+     ===================================================================== */
+  function gradeSrs(ch, grade) {
+    const now = Date.now();
+    const cur = SRS[ch] || { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: now };
+    let { ivl, ease, reps, lapses } = cur;
+    if (grade === 1) {
+      reps = 0;
+      lapses++;
+      ivl = 0;
+      ease = Math.max(1.3, ease - 0.2);
+      SRS[ch] = { ivl, ease, reps, lapses, due: now + 60 * 1000 }; // 1 min
+    } else {
+      if (reps === 0) ivl = grade === 2 ? 0.5 : (grade === 3 ? 1 : 4);
+      else if (reps === 1) ivl = grade === 2 ? 2 : (grade === 3 ? 4 : 7);
+      else ivl = Math.round(ivl * (grade === 2 ? 1.2 : grade === 3 ? ease : ease * 1.35) * 10) / 10;
+      reps++;
+      ease = Math.max(1.3, ease + (grade === 2 ? -0.15 : grade === 4 ? 0.15 : 0));
+      SRS[ch] = { ivl, ease, reps, lapses, due: now + ivl * 86400 * 1000 };
+    }
+    dbSet('srs', SRS);
+    // Advance queue
+    if (grade === 1 && activeQueue.length > 1) {
+      // Re-insert 3 cards later in session
+      const nextPos = Math.min(activeQueue.length, currentIdx + 4);
+      activeQueue.splice(nextPos, 0, ch);
+    }
+    currentIdx = (currentIdx + 1) % Math.max(1, activeQueue.length);
+    loadCurrentKanji();
+  }
+
+  function updateSrsButtonLabels(ch) {
+    const cur = SRS[ch] || { ivl: 0, ease: 2.5, reps: 0 };
+    const fmt = (d) => d < 1 ? `${Math.round(d * 24)}h` : `${Math.round(d)}d`;
+    const g2 = cur.reps === 0 ? 0.5 : (cur.reps === 1 ? 2 : cur.ivl * 1.2);
+    const g3 = cur.reps === 0 ? 1 : (cur.reps === 1 ? 4 : cur.ivl * cur.ease);
+    const g4 = cur.reps === 0 ? 4 : (cur.reps === 1 ? 7 : cur.ivl * cur.ease * 1.35);
+    const btns = $('srsBar').querySelectorAll('button');
+    btns[0].querySelector('small').textContent = '1m';
+    btns[1].querySelector('small').textContent = fmt(g2);
+    btns[2].querySelector('small').textContent = fmt(g3);
+    btns[3].querySelector('small').textContent = fmt(g4);
+  }
+
+  /* =====================================================================
+     7. Queue Builder & Write View Renderer
+     ===================================================================== */
+  function buildQueue(customList = null, label = '') {
+    if (!PACK) return;
+    if (customList && customList.length) {
+      activeQueue = customList.filter((c) => PACK.kanji[c] && STROKES[c]);
+      customQueueLabel = label || 'Custom Drill';
+      currentIdx = 0;
+      loadCurrentKanji();
+      return;
+    }
+    customQueueLabel = '';
+    const all = Object.keys(PACK.kanji).filter((c) => STROKES[c]);
+    const showFilter = PREFS.show;
+    const matchShow = (c) => {
+      if (!showFilter) return true;
+      const exs = PACK.kanji[c].ex || [];
+      return exs.some((e) => (e.sh || '').startsWith(showFilter));
+    };
+
+    const now = Date.now();
+    let list = [];
+    if (PREFS.deck === 'due') {
+      const due = all.filter((c) => SRS[c] && SRS[c].due <= now && matchShow(c))
+        .sort((a, b) => SRS[a].due - SRS[b].due);
+      const fresh = all.filter((c) => !SRS[c] && matchShow(c))
+        .sort((a, b) => (PACK.kanji[a].ak ? 0 : 1) - (PACK.kanji[b].ak ? 0 : 1) ||
+          (PACK.kanji[a].go || 99999) - (PACK.kanji[b].go || 99999) ||
+          (PACK.kanji[a].f || 99999) - (PACK.kanji[b].f || 99999));
+      list = due.concat(fresh.slice(0, 60));
+    } else if (PREFS.deck === 'anki_seen') {
+      list = all.filter((c) => PACK.kanji[c].ak >= 1 && matchShow(c))
+        .sort((a, b) => (PACK.kanji[b].wk || 0) - (PACK.kanji[a].wk || 0) || (PACK.kanji[a].go || 99999) - (PACK.kanji[b].go || 99999));
+    } else if (PREFS.deck === 'gg_order') {
+      list = all.filter((c) => PACK.kanji[c].go > 0 && matchShow(c))
+        .sort((a, b) => PACK.kanji[a].go - PACK.kanji[b].go);
+    } else if (PREFS.deck === 'freq_500') {
+      list = all.filter((c) => PACK.kanji[c].f <= 500 && matchShow(c)).sort((a, b) => PACK.kanji[a].f - PACK.kanji[b].f);
+    } else if (PREFS.deck === 'freq_1000') {
+      list = all.filter((c) => PACK.kanji[c].f > 500 && PACK.kanji[c].f <= 1000 && matchShow(c)).sort((a, b) => PACK.kanji[a].f - PACK.kanji[b].f);
+    } else if (PREFS.deck === 'freq_2000') {
+      list = all.filter((c) => PACK.kanji[c].f > 1000 && PACK.kanji[c].f <= 2000 && matchShow(c)).sort((a, b) => PACK.kanji[a].f - PACK.kanji[b].f);
+    } else if (PREFS.deck === 'starred') {
+      list = all.filter((c) => STARS[c] && matchShow(c));
+    }
+    if (!list.length) list = all.slice(0, 50);
+    activeQueue = list;
+    currentIdx = 0;
+    loadCurrentKanji();
+  }
+
+  function blankWordHtml(word, targetCh, filled) {
+    return [...word].map((ch) => {
+      if (ch === targetCh) {
+        return filled
+          ? `<span class="blank-box filled">${esc(ch)}</span>`
+          : `<span class="blank-box">　</span>`;
+      }
+      return esc(ch);
+    }).join('');
+  }
+
+  function blankSentenceHtml(ex, targetCh, filled) {
+    const text = ex.s || '';
+    const sp = ex.sp || [0, 0];
+    const before = text.slice(0, sp[0]);
+    const surf = text.slice(sp[0], sp[1]);
+    const after = text.slice(sp[1]);
+
+    const surfHtml = [...surf].map((ch) => {
+      if (ch === targetCh) {
+        return filled
+          ? `<span class="inline-blank filled">${esc(ch)}</span>`
+          : `<span class="inline-blank">　</span>`;
+      }
+      return esc(ch);
+    }).join('');
+
+    // If furigana enabled and hover_sentence available, safely apply furigana to before/after only when clean
+    return `${esc(before)}<span class="hl-word">${surfHtml}</span>${esc(after)}`;
+  }
+
+  function loadCurrentKanji() {
+    if (!activeQueue.length) return;
+    currentKanji = activeQueue[currentIdx];
+    currentExIdx = 0;
+    isRevealed = false;
+    showEnglish = false;
+    completedStrokes = 0;
+    freehandStrokes = [];
+    activeStroke = null;
+    clearTimeout(animTimer);
+    clearTimeout(toastTimer);
+    $('padToast').classList.remove('show');
+
+    strokeSamples = sampleKanjiStrokes(currentKanji);
+    renderPrompt();
+    renderSplitRail();
+    renderSvgLayers();
+    redrawInkCanvas();
+    updateSrsButtonLabels(currentKanji);
+
+    const dueNow = Object.values(SRS).filter((s) => s.due <= Date.now()).length;
+    $('queueChip').innerHTML = customQueueLabel
+      ? `<b>${esc(customQueueLabel)}</b> · ${currentIdx + 1}/${activeQueue.length}`
+      : `<b>${currentIdx + 1}/${activeQueue.length}</b> · ${dueNow} due`;
+
+    $('btnRevealFreehand').classList.toggle('hidden', PREFS.writeMode !== 'freehand');
+    $('srsBar').classList.add('hidden');
+    $('revealCard').classList.add('hidden');
+    resizeCanvas();
+  }
+
+  function revealCurrentKanji() {
+    isRevealed = true;
+    showEnglish = true;
+    renderPrompt();
+    renderSvgLayers();
+    redrawInkCanvas();
+    $('btnRevealFreehand').classList.add('hidden');
+    $('srsBar').classList.remove('hidden');
+    $('revealCard').classList.remove('hidden');
+  }
+
+  function renderPrompt() {
+    const ch = currentKanji;
+    const k = PACK.kanji[ch];
+    if (!k) return;
+
+    // Badges
+    const b = [];
+    if (k.go) b.push(`<span class="tag-pill dim">GG #${k.go}</span>`);
+    if (k.f && k.f < 99999) b.push(`<span class="tag-pill dim">Freq #${k.f}</span>`);
+    b.push(`<span class="tag-pill dim">${k.sc} strokes</span>`);
+    if (k.ak >= 2) b.push(`<span class="tag-pill green">Anki Mature</span>`);
+    else if (k.ak === 1) b.push(`<span class="tag-pill teal">Seen in Anki${k.wk ? ` (${k.wk})` : ''}</span>`);
+    if (k.ph && (isRevealed || PREFS.writeMode === 'guided')) b.push(`<span class="tag-pill crim">Sound: ${esc(k.ph)}</span>`);
+    $('promptBadges').innerHTML = b.join('');
+
+    const starBtn = $('btnStar');
+    starBtn.textContent = STARS[ch] ? '★' : '☆';
+    starBtn.classList.toggle('on', !!STARS[ch]);
+
+    // Examples: prefer real anime sentences (k.ex), fallback to common words (k.fw)
+    const exList = (k.ex && k.ex.length) ? k.ex : (k.fw || []);
+    const ex = exList[currentExIdx] || null;
+
+    if (ex) {
+      const rkPill = ex.rk ? `<span class="tag-pill">JPDB #${ex.rk.toLocaleString()}</span>` : '';
+      const pitchHtml = renderPitchPill(ex.r, ex.pa);
+      $('wordContextBox').innerHTML = `
+        <div class="word-top">
+          <div class="target-word">${blankWordHtml(ex.w, ch, isRevealed)}</div>
+          <div class="word-reading-row">
+            <span class="reading-text">${esc(ex.r)}</span>
+            ${pitchHtml}
+            ${rkPill}
+          </div>
+        </div>
+        <div class="word-meaning">${esc(ex.m)}</div>
+        <div class="kanji-cue-line">Target kanji clue: <b>${esc((k.m || []).slice(0, 3).join(', '))}</b></div>
+        ${renderCnKrRows(ex.zh, ex.kr, k)}
+      `;
+    } else {
+      $('wordContextBox').innerHTML = `
+        <div class="word-top">
+          <div class="target-word">${blankWordHtml(ch, ch, isRevealed)}</div>
+          <span class="reading-text">${esc((k.on || []).concat(k.kun || []).slice(0, 3).join(' · '))}</span>
+        </div>
+        <div class="word-meaning">${esc((k.m || []).join(', '))}</div>
+        ${renderCnKrRows(null, null, k)}
+      `;
+    }
+
+    // Real Anime Sentence Box
+    if (ex && ex.s) {
+      const dots = exList.length > 1
+        ? `<div class="ex-pager">${exList.map((_, i) => `<button class="ex-dot ${i === currentExIdx ? 'active' : ''}" data-exi="${i}">${i + 1}</button>`).join('')}</div>`
+        : '';
+      const enHtml = showEnglish
+        ? `<div class="anime-en">${esc(ex.en)}</div>`
+        : `<button class="en-reveal-btn" id="btnShowEn">Tap to reveal English translation</button>`;
+      $('sentenceBox').classList.remove('hidden');
+      $('sentenceBox').innerHTML = `
+        <div class="sentence-bar">
+          <span class="show-label">${esc(ex.sh || 'Anime Context')}</span>
+          ${dots}
+        </div>
+        <div class="anime-jp">${blankSentenceHtml(ex, ch, isRevealed)}</div>
+        <div class="anime-en-wrap">${enHtml}</div>
+      `;
+      $('sentenceBox').querySelectorAll('[data-exi]').forEach((btn) => {
+        btn.onclick = () => {
+          currentExIdx = Number(btn.dataset.exi);
+          renderPrompt();
+        };
+      });
+      const enBtn = $('btnShowEn');
+      if (enBtn) enBtn.onclick = () => { showEnglish = true; renderPrompt(); };
+    } else {
+      $('sentenceBox').classList.add('hidden');
+    }
+
+    // Post-Reveal Etymology & Components Card
+    if (isRevealed) {
+      const cnKrHeader = (PREFS.cnkr && (k.zh || k.kr))
+        ? `<div class="read-line">${k.zh ? `<span class="lang-badge cn">CN</span> <span>${esc(k.zh)}</span>` : ''}${k.kr ? `<span class="lang-badge kr">KR</span> <span class="kr-txt">${esc(k.kr)}</span>` : ''}${k.s ? `<span class="tag-pill dim">Simp ${esc(k.s)}</span>` : ''}${k.o ? `<span class="tag-pill dim">Old ${esc(k.o)}</span>` : ''}</div>`
+        : '';
+
+      const partsRows = (k.p || []).map((pt) => {
+        const [pg, pm, role, pon, pzh, pkr] = pt;
+        const cls = role === 's' ? 'phon' : (role === 'm' ? 'sem' : '');
+        const rbadge = role === 's' ? '<span class="part-role-badge">SOUND</span>' : (role === 'm' ? '<span class="part-role-badge">MEANING</span>' : '');
+        const soundInfo = [];
+        if (pon) soundInfo.push(`<span class="part-sound-tag">${esc(pon)}</span>`);
+        if (PREFS.cnkr && pzh) soundInfo.push(`<span style="color:var(--lav);font-size:12px">CN ${esc(pzh)}</span>`);
+        if (PREFS.cnkr && pkr) soundInfo.push(`<span class="kr-txt" style="color:var(--teal);font-size:12px">KR ${esc(pkr)}</span>`);
+        return `<div class="part-row ${cls}">
+          <span class="part-glyph">${esc(pg)}</span>
+          ${rbadge}
+          <span>${esc(pm)}</span>
+          ${soundInfo.join(' · ')}
+        </div>`;
+      }).join('');
+
+      const picHtml = k.pic ? `<div class="etym-note"><b>Origin (${esc(k.pic[0])}):</b> ${esc(k.pic[1])}</div>` :
+                      (k.e ? `<div class="etym-note"><b>Etymology:</b> ${esc(k.e)}</div>` : '');
+      const obHtml = (ex && ex.ob) ? `<div class="etym-note" style="border-left:2px solid var(--gold)"><b>Origin Bridge (${esc(ex.ob[0])}):</b> ${esc(ex.ob[1])}</div>` : '';
+
+      const fam = k.ph ? PACK.families.find((f) => f.g === k.ph) : null;
+      const famBtn = fam ? `<button class="pill-btn crim-on" id="btnCompareFam">Compare ${esc(fam.g)} family (${fam.n}) →</button>` : '';
+
+      $('revealCard').innerHTML = `
+        <div class="reveal-hero">
+          <div class="reveal-char">${esc(ch)}</div>
+          <div class="reveal-reads">
+            <div style="font-weight:700;font-size:16px">${esc((k.m || []).join(', '))}</div>
+            ${k.on && k.on.length ? `<div class="read-line"><span class="lang-badge on">ON</span><span class="on-txt">${k.on.map(esc).join(' · ')}</span></div>` : ''}
+            ${k.kun && k.kun.length ? `<div class="read-line"><span class="lang-badge kun">KUN</span><span class="kun-txt">${formatKun(k.kun)}</span></div>` : ''}
+            ${cnKrHeader}
+          </div>
+        </div>
+        ${partsRows ? `<div class="parts-section"><div class="sec-label">Built From</div><div class="parts-list">${partsRows}</div></div>` : ''}
+        ${picHtml}
+        ${obHtml}
+        <div class="reveal-actions">
+          <button class="pill-btn primary" id="btnRevAnimate">▶ Animate Strokes</button>
+          ${famBtn}
+        </div>
+      `;
+      $('btnRevAnimate').onclick = animateFullKanji;
+      const cf = $('btnCompareFam');
+      if (cf && fam) {
+        cf.onclick = () => {
+          activeFamilyGlyph = fam.g;
+          switchTab('explore');
+          renderConstellation(fam.g);
+        };
+      }
+    }
+  }
+
+  function renderSplitRail() {
+    const grid = $('writeGrid');
+    const rail = $('splitRail');
+    const k = PACK && PACK.kanji[currentKanji];
+    const fam = k && k.ph ? PACK.families.find((f) => f.g === k.ph) : null;
+    if (!PREFS.split || !fam) {
+      grid.classList.remove('with-split');
+      rail.classList.add('hidden');
+      return;
+    }
+    grid.classList.add('with-split');
+    rail.classList.remove('hidden');
+    $('splitRailTitle').textContent = `Family ${fam.g} (${fam.on || fam.zh || ''})`;
+    $('splitFamList').innerHTML = fam.members.map((m) => {
+      const mk = PACK.kanji[m.k];
+      return `<button class="split-fam-item ${m.k === currentKanji ? 'active' : ''}" data-sk="${esc(m.k)}">
+        <span class="gk">${esc(m.k)}</span>
+        <span class="meta"><b>${esc((mk.m || [])[0] || '')}</b>${esc((mk.on || [])[0] || '')} ${m.rg ? '· ' + esc(m.rg) : ''}</span>
+      </button>`;
+    }).join('');
+    $('splitFamList').querySelectorAll('[data-sk]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.sk;
+        const pos = activeQueue.indexOf(target);
+        if (pos >= 0) currentIdx = pos;
+        else { activeQueue.splice(currentIdx, 0, target); }
+        loadCurrentKanji();
+      };
+    });
+  }
+
+  /* =====================================================================
+     8. MODE 2: EXPLORE (PHONETIC CONSTELLATION)
+     ===================================================================== */
+  function renderExploreList(query = '') {
+    if (!PACK) return;
+    const q = query.trim().toLowerCase();
+    const listEl = $('familyList');
+    let fams = PACK.families;
+    if (q) {
+      fams = fams.filter((f) =>
+        f.g.includes(q) ||
+        (f.m || '').toLowerCase().includes(q) ||
+        (f.on || '').toLowerCase().includes(q) ||
+        (f.zh || '').toLowerCase().includes(q) ||
+        (f.kr || '').toLowerCase().includes(q) ||
+        f.members.some((m) => m.k === q || (PACK.kanji[m.k]?.m || []).some((mm) => mm.toLowerCase().includes(q)))
+      );
+    }
+
+    // If user typed a direct kanji or English search, also show instant kanji hits in stage
+    if (q && q.length >= 1) {
+      const directKanji = Object.entries(PACK.kanji).filter(([ch, info]) =>
+        ch === q ||
+        (info.m || []).some((m) => m.toLowerCase().includes(q)) ||
+        (info.on || []).some((o) => o.toLowerCase().includes(q)) ||
+        (info.kun || []).some((k) => k.toLowerCase().includes(q)) ||
+        (info.zh || '').toLowerCase().includes(q) ||
+        (info.kr || '').toLowerCase().includes(q)
+      ).slice(0, 18);
+      if (directKanji.length && (!fams.length || q.length === 1)) {
+        renderSearchResultsInStage(q, directKanji);
+      }
+    }
+
+    listEl.innerHTML = fams.slice(0, 140).map((f) => `
+      <button class="family-item ${f.g === activeFamilyGlyph ? 'active' : ''}" data-fg="${esc(f.g)}">
+        <span class="fg">${esc(f.g)}</span>
+        <span class="finfo">
+          <span class="ftop">
+            <span class="fm">${esc(f.m || f.on || 'Phonetic series')}</span>
+            <span class="fcnt">${f.n}</span>
+          </span>
+          <span class="fsub">${esc([f.on, PREFS.cnkr ? f.zh : '', PREFS.cnkr ? f.kr : ''].filter(Boolean).join(' · '))}</span>
+        </span>
+      </button>
+    `).join('') || `<div style="padding:18px;color:var(--dim);font-size:13px">No phonetic families matched “${esc(query)}”.</div>`;
+
+    listEl.querySelectorAll('[data-fg]').forEach((btn) => {
+      btn.onclick = () => {
+        activeFamilyGlyph = btn.dataset.fg;
+        renderExploreList($('exploreSearch').value);
+        renderConstellation(activeFamilyGlyph);
+      };
+    });
+  }
+
+  function renderSearchResultsInStage(q, hits) {
+    $('constellationStage').innerHTML = `
+      <div class="sec-label" style="margin-bottom:10px">Kanji Search Results for “${esc(q)}” (${hits.length})</div>
+      <div class="search-results-grid">
+        ${hits.map(([ch, k]) => `
+          <button class="knode" data-openk="${esc(ch)}">
+            <div class="knode-top"><span class="knode-char">${esc(ch)}</span>${k.ph ? `<span class="tag-pill crim">${esc(k.ph)}</span>` : ''}</div>
+            <div class="knode-m">${esc((k.m || [])[0] || '')}</div>
+            <div class="knode-on">${esc((k.on || []).slice(0, 2).join(' · '))}</div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    $('constellationStage').querySelectorAll('[data-openk]').forEach((btn) => {
+      btn.onclick = () => openKanjiDetailModal(btn.dataset.openk);
+    });
+  }
+
+  function renderConstellation(glyph) {
+    const fam = PACK.families.find((f) => f.g === glyph) || PACK.families[0];
+    if (!fam) return;
+    activeFamilyGlyph = fam.g;
+    const reads = [];
+    if (fam.on) reads.push(`<span class="lang-badge on">ON</span> <span class="on-txt">${esc(fam.on)}</span>`);
+    if (PREFS.cnkr && fam.zh) reads.push(`<span class="lang-badge cn">CN</span> <span>${esc(fam.zh)}</span>`);
+    if (PREFS.cnkr && fam.kr) reads.push(`<span class="lang-badge kr">KR</span> <span class="kr-txt">${esc(fam.kr)}</span>`);
+
+    const cards = fam.members.map((m) => {
+      const k = PACK.kanji[m.k];
+      if (!k) return '';
+      const alignLabel = m.al === 'root' ? 'Base' : (m.al === 'exact' ? '= Exact' : (m.al === 'close' ? '≈ Close' : '→ Shifted'));
+      const shifts = [];
+      if (m.jr) shifts.push(`JP ${m.jr}`);
+      if (PREFS.cnkr && m.zr) shifts.push(`CN ${m.zr}`);
+      if (PREFS.cnkr && m.kr) shifts.push(`KR ${m.kr}`);
+      const srsBadge = SRS[m.k] ? (SRS[m.k].ivl >= 7 ? '● Mastered' : '◐ Practiced') : (k.ak ? 'Anki' : '');
+      return `
+        <button class="knode al-${m.al}" data-openk="${esc(m.k)}">
+          <div class="knode-top">
+            <span class="knode-char">${esc(m.k)}</span>
+            ${m.rg ? `<span class="knode-rad">+ ${esc(m.rg)} ${esc((m.rm || '').split(',')[0])}</span>` : ''}
+          </div>
+          <div class="knode-m">${esc((k.m || []).slice(0, 2).join(', '))}</div>
+          <div class="knode-on">${esc((k.on || []).slice(0, 2).join(' · '))}${k.kun && k.kun[0] ? ` <span style="color:var(--dim)">/ ${esc(k.kun[0].replace('.', ''))}</span>` : ''}</div>
+          ${shifts.length ? `<div class="knode-shift">${esc(shifts.join(' · '))}</div>` : ''}
+          <div class="knode-foot"><span>${alignLabel}</span><span>${srsBadge}</span></div>
+        </button>
+      `;
+    }).join('');
+
+    $('constellationStage').innerHTML = `
+      <div class="const-hub">
+        <div class="const-hub-left">
+          <div class="hub-glyph">${esc(fam.g)}</div>
+          <div>
+            <div class="hub-title">${esc(fam.g)} Phonetic Family · ${esc(fam.m || 'Sound component')}</div>
+            <div class="hub-reads">${reads.join(' ')}</div>
+          </div>
+        </div>
+        <button class="pill-btn primary" id="btnWriteFamily">✎ Write This Family (${fam.n})</button>
+      </div>
+      <div style="display:flex;gap:12px;font-size:11.5px;color:var(--dim);margin-bottom:10px;flex-wrap:wrap">
+        <span><b style="color:var(--teal)">■</b> Exact sound (=)</span>
+        <span><b style="color:var(--gold)">■</b> Close shift (≈)</span>
+        <span><b style="color:var(--crimson)">■</b> Drifted (→)</span>
+        <span>· Tap any kanji for breakdown &amp; stroke animation</span>
+      </div>
+      <div class="const-cards">${cards}</div>
+    `;
+
+    $('btnWriteFamily').onclick = () => {
+      const ks = fam.members.map((m) => m.k);
+      switchTab('write');
+      buildQueue(ks, `Family ${fam.g}`);
+    };
+    $('constellationStage').querySelectorAll('[data-openk]').forEach((btn) => {
+      btn.onclick = () => openKanjiDetailModal(btn.dataset.openk);
+    });
+  }
+
+  function openKanjiDetailModal(ch) {
+    const k = PACK.kanji[ch];
+    if (!k) return;
+    const ex = (k.ex && k.ex[0]) || (k.fw && k.fw[0]);
+    const partsHtml = (k.p || []).map(([pg, pm, role, pon, pzh, pkr]) => {
+      const cls = role === 's' ? 'phon' : (role === 'm' ? 'sem' : '');
+      return `<div class="part-row ${cls}">
+        <span class="part-glyph">${esc(pg)}</span>
+        <span>${esc(pm)}</span>
+        ${pon ? `<span class="part-sound-tag">${esc(pon)}</span>` : ''}
+        ${PREFS.cnkr && pzh ? `<span style="color:var(--lav);font-size:12px">CN ${esc(pzh)}</span>` : ''}
+        ${PREFS.cnkr && pkr ? `<span class="kr-txt" style="color:var(--teal);font-size:12px">KR ${esc(pkr)}</span>` : ''}
+      </div>`;
+    }).join('');
+
+    const strokes = STROKES[ch];
+    const svgPaths = strokes ? strokes.d.map((d, i) => {
+      const role = (strokes.r || '')[i] || '.';
+      return `<path d="${d}" stroke="${strokeColor(role, false)}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />`;
+    }).join('') : '';
+
+    $('modalBox').innerHTML = `
+      <div class="modal-head">
+        <h2>${esc(ch)} · ${esc((k.m || []).join(', '))}</h2>
+        <button class="pill-btn" id="btnCloseModal">✕</button>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+        <svg viewBox="0 0 109 109" style="width:96px;height:96px;background:#0f121a;border:1px solid var(--border-hi);border-radius:14px;flex-shrink:0">
+          ${svgPaths}
+        </svg>
+        <div class="reveal-reads">
+          ${k.on && k.on.length ? `<div class="read-line"><span class="lang-badge on">ON</span><span class="on-txt">${k.on.map(esc).join(' · ')}</span></div>` : ''}
+          ${k.kun && k.kun.length ? `<div class="read-line"><span class="lang-badge kun">KUN</span><span class="kun-txt">${formatKun(k.kun)}</span></div>` : ''}
+          ${PREFS.cnkr && (k.zh || k.kr) ? `<div class="read-line">${k.zh ? `<span class="lang-badge cn">CN</span> ${esc(k.zh)}` : ''} ${k.kr ? `<span class="lang-badge kr">KR</span> <span class="kr-txt">${esc(k.kr)}</span>` : ''}</div>` : ''}
+          <div style="font-size:12px;color:var(--dim)">${k.sc} strokes ${k.go ? `· GG #${k.go}` : ''} ${k.f < 99999 ? `· Freq #${k.f}` : ''}</div>
+        </div>
+      </div>
+      ${partsHtml ? `<div class="sec-label">Built From</div><div class="parts-list" style="margin-bottom:12px">${partsHtml}</div>` : ''}
+      ${k.pic ? `<div class="etym-note" style="margin-bottom:12px"><b>Origin:</b> ${esc(k.pic[1])}</div>` : (k.e ? `<div class="etym-note" style="margin-bottom:12px">${esc(k.e)}</div>` : '')}
+      ${ex ? `<div class="bcard-ex" style="margin-bottom:14px"><b>${esc(ex.w)}</b> (${esc(ex.r)}) — ${esc(ex.m)}${ex.s ? `<br>${esc(ex.s)}<br><i>${esc(ex.en)}</i> <span style="color:var(--sakura)">(${esc(ex.sh)})</span>` : ''}</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill-btn primary" id="btnModalWrite">✎ Write ${esc(ch)} Now</button>
+        ${k.ph ? `<button class="pill-btn crim-on" id="btnModalFam">Drill ${esc(k.ph)} Family</button>` : ''}
+      </div>
+    `;
+    $('modalBackdrop').classList.remove('hidden');
+    $('btnCloseModal').onclick = closeModal;
+    $('btnModalWrite').onclick = () => {
+      closeModal();
+      switchTab('write');
+      buildQueue([ch], `Practice ${ch}`);
+    };
+    const mf = $('btnModalFam');
+    if (mf && k.ph) {
+      mf.onclick = () => {
+        const fam = PACK.families.find((f) => f.g === k.ph);
+        closeModal();
+        if (fam) { switchTab('write'); buildQueue(fam.members.map((m) => m.k), `Family ${fam.g}`); }
+      };
+    }
+  }
+
+  /* =====================================================================
+     9. MODE 3: BRIDGES (ORIGINS, TRAPS, COGNATES, QUIZ, SOUND LAWS)
+     ===================================================================== */
+  function renderBridges() {
+    if (!PACK) return;
+    const showFilters = activeBridgeSub === 'origins' || activeBridgeSub === 'traps' || activeBridgeSub === 'same';
+    $('bridgeFilters').classList.toggle('hidden', !showFilters);
+    $('selOriginTag').classList.toggle('hidden', activeBridgeSub !== 'origins');
+
+    const q = $('bridgeSearch').value.trim().toLowerCase();
+    const content = $('bridgesContent');
+
+    if (activeBridgeSub === 'origins') {
+      const tag = $('selOriginTag').value;
+      const items = PACK.bridges.filter((b) => {
+        if (tag === 'FF' && !b.ff) return false;
+        if (tag && tag !== 'FF' && b.tag !== tag) return false;
+        if (q && !(b.w.includes(q) || (b.r || '').includes(q) || (b.m || '').toLowerCase().includes(q) || (b.note || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      content.innerHTML = `<div class="bridge-cards">${items.map(renderBridgeCard).join('')}</div>`;
+      bindBridgeWriteButtons(content);
+    } else if (activeBridgeSub === 'traps') {
+      const allTraps = PACK.bridges.filter((b) => b.ff).concat(PACK.extra_ff || []);
+      const items = allTraps.filter((b) => !q || b.w.includes(q) || (b.r || '').includes(q) || (b.m || '').toLowerCase().includes(q));
+      content.innerHTML = `<div class="bridge-cards">${items.slice(0, 120).map(renderBridgeCard).join('')}</div>`;
+      bindBridgeWriteButtons(content);
+    } else if (activeBridgeSub === 'same') {
+      const items = (PACK.same_cognates || []).filter((b) => !q || b.w.includes(q) || (b.r || '').includes(q) || (b.m || '').toLowerCase().includes(q));
+      content.innerHTML = `<div class="bridge-cards">${items.slice(0, 120).map(renderBridgeCard).join('')}</div>`;
+      bindBridgeWriteButtons(content);
+    } else if (activeBridgeSub === 'quiz') {
+      renderBridgeQuiz();
+    } else if (activeBridgeSub === 'laws') {
+      renderSoundLaws();
+    }
+  }
+
+  function renderBridgeCard(b) {
+    const pitchHtml = renderPitchPill(b.r, b.pa);
+    const tagCls = b.ff ? 'crim' : (b.tag === 'Buddhist' ? 'teal' : 'dim');
+    const tagTxt = b.tag ? `${b.tag}${b.ff ? ' · Drift' : ''}` : (b.zh && b.zh[2] ? '✓ Shared' : 'False Friend');
+    const rk = b.rk ? `<span class="tag-pill">JPDB #${b.rk.toLocaleString()}</span>` : '';
+    const cnkr = renderCnKrRows(b.zh, b.kr, null);
+    const exHtml = b.ex ? `<div class="bcard-ex"><b>${esc(b.ex.s)}</b><br>${esc(b.ex.en)} <span style="color:var(--sakura)">(${esc(b.ex.sh)})</span></div>` : '';
+    const ks = (b.ks || []).join('');
+    return `
+      <article class="bcard ${b.ff ? 'ff' : ''}">
+        <div class="bcard-top">
+          <div>
+            <span class="bcard-word">${esc(b.w)}</span>
+            <span class="bcard-read">${esc(b.r)}</span>
+            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pitchHtml}${rk}</div>
+          </div>
+          <span class="tag-pill ${tagCls}">${esc(tagTxt)}</span>
+        </div>
+        <div class="bcard-meaning">${esc(b.m)}</div>
+        ${b.note ? `<div class="bcard-note">${esc(b.note)}</div>` : ''}
+        ${cnkr}
+        ${exHtml}
+        ${ks ? `<div style="margin-top:auto;padding-top:6px"><button class="pill-btn" data-write-ks="${esc(ks)}" data-write-lbl="${esc(b.w)}">✎ Write ${esc(ks)}</button></div>` : ''}
+      </article>
+    `;
+  }
+
+  function bindBridgeWriteButtons(root) {
+    root.querySelectorAll('[data-write-ks]').forEach((btn) => {
+      btn.onclick = () => {
+        const ks = [...btn.dataset.writeKs];
+        switchTab('write');
+        buildQueue(ks, btn.dataset.writeLbl);
+      };
+    });
+  }
+
+  function initQuizPool() {
+    const traps = PACK.bridges.filter((b) => b.ff && (b.zh || b.kr)).concat((PACK.extra_ff || []).slice(0, 60));
+    const sames = (PACK.same_cognates || []).slice(0, 80);
+    quizPool = traps.map((x) => ({ ...x, isSame: false })).concat(sames.map((x) => ({ ...x, isSame: true })));
+    for (let i = quizPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [quizPool[i], quizPool[j]] = [quizPool[j], quizPool[i]];
+    }
+    quizIdx = 0;
+    quizAnswered = false;
+  }
+
+  function renderBridgeQuiz() {
+    if (!quizPool.length) initQuizPool();
+    const item = quizPool[quizIdx % quizPool.length];
+    $('bridgesContent').innerHTML = `
+      <div class="quiz-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim)">
+          <span>False-Friend &amp; Cognate Blitz</span>
+          <span>Streak: <b style="color:var(--gold)">${quizStreak}</b></span>
+        </div>
+        <div class="quiz-word">${esc(item.w)}</div>
+        <div style="color:var(--teal);font-family:var(--jp-font);font-size:17px">${esc(item.r)} ${renderPitchPill(item.r, item.pa)}</div>
+        <div style="margin-top:8px;font-size:16px;color:var(--paper)">Japanese: <b>${esc(item.m)}</b></div>
+        <div style="margin-top:12px;font-size:13.5px;color:var(--dim)">In Chinese / Korean, does this keep the <b>same meaning</b>, or is it a <b>false friend / drifted</b>?</div>
+        <div class="quiz-choices">
+          <button class="quiz-choice" id="qSame">✓ Same Meaning</button>
+          <button class="quiz-choice" id="qTrap">⚠ False Friend / Drift</button>
+        </div>
+        <div id="qReveal" class="hidden" style="text-align:left;margin-top:12px">
+          ${item.note ? `<div class="bcard-note" style="margin-bottom:8px">${esc(item.note)}</div>` : ''}
+          ${renderCnKrRows(item.zh, item.kr, null)}
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+            ${(item.ks && item.ks.length) ? `<button class="pill-btn" id="qWrite">✎ Write ${esc(item.ks.join(''))}</button>` : ''}
+            <button class="pill-btn primary" id="qNext">Next Word →</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    function answer(choseSame) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const ok = (choseSame === item.isSame);
+      quizStreak = ok ? quizStreak + 1 : 0;
+      $(choseSame ? 'qSame' : 'qTrap').classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) $(item.isSame ? 'qSame' : 'qTrap').classList.add('correct');
+      $('qReveal').classList.remove('hidden');
+      $('qNext').onclick = () => { quizIdx++; quizAnswered = false; renderBridgeQuiz(); };
+      const qw = $('qWrite');
+      if (qw) qw.onclick = () => { switchTab('write'); buildQueue(item.ks, item.w); };
+    }
+    $('qSame').onclick = () => answer(true);
+    $('qTrap').onclick = () => answer(false);
+  }
+
+  function renderSoundLaws() {
+    const laws = PACK.sound_laws || [];
+    $('bridgesContent').innerHTML = `<div class="law-grid">${laws.map((law) => `
+      <div class="law-card">
+        <h3>${esc(law.title)}</h3>
+        <div class="law-pattern">${esc(law.pattern)}</div>
+        <p class="law-rule">${esc(law.rule)}</p>
+        <div class="law-chips">
+          ${law.kanji.map((ch) => {
+            const k = PACK.kanji[ch] || {};
+            return `<button class="law-chip" data-openk="${esc(ch)}">
+              <span class="lk">${esc(ch)}</span>
+              <span class="lr">${esc((k.on || [])[0] || '')}</span>
+              <span class="lck">${esc(k.zh || '')} · <span class="kr-txt">${esc((k.kr || '').split(' ')[0] || '')}</span></span>
+            </button>`;
+          }).join('')}
+        </div>
+        <button class="pill-btn primary" data-law-ks="${esc(law.kanji.join(''))}" data-law-lbl="${esc(law.title.split(':')[0])}">✎ Practice These Kanji (${law.kanji.length})</button>
+      </div>
+    `).join('')}</div>`;
+    $('bridgesContent').querySelectorAll('[data-openk]').forEach((b) => {
+      b.onclick = () => openKanjiDetailModal(b.dataset.openk);
+    });
+    $('bridgesContent').querySelectorAll('[data-law-ks]').forEach((b) => {
+      b.onclick = () => { switchTab('write'); buildQueue([...b.dataset.lawKs], b.dataset.lawLbl); };
+    });
+  }
+
+  /* =====================================================================
+     10. Settings / Data Import / Backup Modal
+     ===================================================================== */
+  function openDataModal() {
+    const m = PACK ? PACK.meta : null;
+    const reviewed = Object.keys(SRS).length;
+    $('modalBox').innerHTML = `
+      <div class="modal-head">
+        <h2>Data &amp; Preferences</h2>
+        <button class="pill-btn" id="btnCloseModal">✕</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="slabel">Private Data Pack (IndexedDB)</div>
+          <div class="sdesc">${m ? `${m.kanji_count} kanji · ${m.anime_kanji_count} with anime lines · ${m.family_count} phonetic families · Built ${esc(m.built_at)} · Anki (${esc(m.anki_profile)}): ${m.anki_seen_kanji} seen` : 'Not imported yet'}</div>
+        </div>
+        <button class="pill-btn primary" id="btnReimport">Import Pack</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="slabel">Color-Code Phonetic &amp; Radical Strokes</div>
+          <div class="sdesc">Crimson = phonetic sound part, Teal = radical</div>
+        </div>
+        <button class="pill-btn ${PREFS.colorRoles ? 'teal-on' : ''}" id="btnToggleRoles">${PREFS.colorRoles ? 'On' : 'Off'}</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="slabel">Apple Pencil Palm Rejection</div>
+          <div class="sdesc">When On, only Apple Pencil draws on the canvas (fingers scroll safely)</div>
+        </div>
+        <button class="pill-btn ${PREFS.pencilOnly ? 'teal-on' : ''}" id="btnTogglePencilModal">${PREFS.pencilOnly ? 'Pencil Only' : 'Pencil + Touch'}</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="slabel">Writing SRS Progress Backup</div>
+          <div class="sdesc">${reviewed} kanji practiced · ${Object.keys(STARS).length} starred (kept when re-importing packs)</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="pill-btn" id="btnExportBackup">Export</button>
+          <button class="pill-btn" id="btnRestoreBackup">Restore</button>
+        </div>
+      </div>
+      <div class="data-row">
+        <div>
+          <div class="dr-title">Hover Player Saved Words</div>
+          <div class="dr-sub" id="hoverSavedInfo">Import hover-saved-words.json to practice its kanji</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="pill-btn teal-on" id="btnImportHoverWords">Import JSON</button>
+          <button class="pill-btn" id="btnPracticeHoverWords" style="display:none">Practice</button>
+        </div>
+      </div>
+      <input type="file" id="hoverWordsInput" accept=".json,application/json,.txt,text/plain" style="display:none" />
+      <div style="margin-top:12px;font-size:11.5px;color:var(--muted)">
+        Stroke order paths: KanjiVG (CC BY-SA 3.0, Ulrich Apel). All personal data stays strictly offline on this device.
+      </div>
+    `;
+    $('modalBackdrop').classList.remove('hidden');
+    $('btnCloseModal').onclick = closeModal;
+    $('btnReimport').onclick = () => $('packFileInput').click();
+    $('btnToggleRoles').onclick = () => {
+      PREFS.colorRoles = !PREFS.colorRoles;
+      dbSet('prefs', PREFS);
+      renderSvgLayers();
+      openDataModal();
+    };
+    $('btnTogglePencilModal').onclick = () => {
+      PREFS.pencilOnly = !PREFS.pencilOnly;
+      dbSet('prefs', PREFS);
+      syncPrefButtons();
+      openDataModal();
+    };
+    $('btnExportBackup').onclick = () => {
+      const blob = new Blob([JSON.stringify({ srs: SRS, stars: STARS, prefs: PREFS, exported_at: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kanji-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    };
+    $('btnRestoreBackup').onclick = () => $('backupFileInput').click();
+    const HOVER_KEY = 'kanjiStudioHoverSavedV1';
+    const loadHoverWords = () => { try { return JSON.parse(localStorage.getItem(HOVER_KEY) || '[]'); } catch (e) { return []; } };
+    const extractHoverKanji = (arr) => {
+      const seen = new Set(), out = [];
+      for (const item of arr) {
+        const w = typeof item === 'string' ? item : (item && item.w) || '';
+        for (const ch of w) {
+          if (/[\u4e00-\u9fff]/.test(ch) && !seen.has(ch) && PACK && PACK.kanji && PACK.kanji[ch] && STROKES[ch]) {
+            seen.add(ch); out.push(ch);
+          }
+        }
+      }
+      return out;
+    };
+    const refreshHoverInfo = () => {
+      const arr = loadHoverWords(), ks = extractHoverKanji(arr);
+      const info = $('hoverSavedInfo'), btnP = $('btnPracticeHoverWords');
+      if (info) info.textContent = arr.length ? `${arr.length} saved words · ${ks.length} writable kanji ready` : 'Import hover-saved-words.json to practice its kanji';
+      if (btnP) btnP.style.display = ks.length ? '' : 'none';
+    };
+    refreshHoverInfo();
+    $('btnImportHoverWords').onclick = () => $('hoverWordsInput').click();
+    $('btnPracticeHoverWords').onclick = () => {
+      const ks = extractHoverKanji(loadHoverWords());
+      if (!ks.length) { showToast('No writable kanji in imported Hover words', 'warn'); return; }
+      closeModal();
+      switchTab('write');
+      buildQueue(ks, `Hover Saved (${ks.length} kanji)`);
+      showToast(`Loaded ${ks.length} kanji from Hover Player!`, 'ok');
+    };
+    $('hoverWordsInput').onchange = async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      try {
+        const txt = (await f.text()).trim();
+        let parsed = [];
+        if (txt.startsWith('[')) parsed = JSON.parse(txt);
+        else parsed = txt.split(/\r?\n/).map(l => ({ w: l.split('\t')[0].trim() })).filter(x => x.w);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('No words found in file.');
+        localStorage.setItem(HOVER_KEY, JSON.stringify(parsed));
+        const ks = extractHoverKanji(parsed);
+        ks.forEach(c => { STARS[c] = 1; });
+        try { localStorage.setItem('kanjiStudioStars', JSON.stringify(STARS)); } catch (e) {}
+        refreshHoverInfo();
+        if (ks.length) {
+          closeModal();
+          switchTab('write');
+          buildQueue(ks, `Hover Saved (${ks.length} kanji)`);
+          showToast(`Imported ${parsed.length} Hover words → ${ks.length} kanji queued!`, 'ok');
+        } else {
+          showToast(`Imported ${parsed.length} words (no new writable kanji matched)`, 'warn');
+        }
+      } catch (e) {
+        alert('Hover import failed: ' + e.message);
+      }
+    };
+  }
+
+  function closeModal() { $('modalBackdrop').classList.add('hidden'); }
+
+  async function handlePackFile(file) {
+    if (!file) return;
+    $('welcomeStatus').textContent = 'Reading and saving kanji-pack.json to offline storage…';
+    try {
+      const txt = await file.text();
+      const parsed = JSON.parse(txt);
+      if (!parsed || !parsed.kanji || !parsed.families) {
+        throw new Error('Not a valid Kanji Studio kanji-pack.json file.');
+      }
+      PACK = parsed;
+      await dbSet('pack', PACK);
+      closeModal();
+      bootWithPack();
+      showToast(`Imported ${PACK.meta.kanji_count} kanji offline!`, 'ok');
+    } catch (e) {
+      $('welcomeStatus').textContent = 'Import failed: ' + e.message;
+      alert('Import failed: ' + e.message);
+    }
+  }
+
+  /* =====================================================================
+     11. Navigation, Preferences & Boot
+     ===================================================================== */
+  function switchTab(tab) {
+    activeTab = tab;
+    $('mainNav').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    $('viewWrite').classList.toggle('hidden', tab !== 'write');
+    $('viewExplore').classList.toggle('hidden', tab !== 'explore');
+    $('viewBridges').classList.toggle('hidden', tab !== 'bridges');
+    if (tab === 'write') { resizeCanvas(); renderPrompt(); }
+    if (tab === 'explore') { renderExploreList($('exploreSearch').value); renderConstellation(activeFamilyGlyph); }
+    if (tab === 'bridges') { renderBridges(); }
+  }
+
+  function syncPrefButtons() {
+    $('btnCnKr').textContent = `CN / KR: ${PREFS.cnkr ? 'On' : 'Off'}`;
+    $('btnCnKr').classList.toggle('on', PREFS.cnkr);
+    $('btnGuide').textContent = `Guide: ${PREFS.guide[0].toUpperCase() + PREFS.guide.slice(1)}`;
+    $('btnGuide').classList.toggle('teal-on', PREFS.guide !== 'off');
+    $('btnPencilOnly').classList.toggle('teal-on', PREFS.pencilOnly);
+    $('btnPencilOnly').textContent = PREFS.pencilOnly ? 'Pencil Only ✓' : 'Pencil Only';
+    $('btnSplitToggle').classList.toggle('crim-on', PREFS.split);
+    $('writeModeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.wmode === PREFS.writeMode));
+  }
+
+  function bootWithPack() {
+    $('viewWelcome').classList.add('hidden');
+    // Populate show filter
+    const selShow = $('selShow');
+    selShow.innerHTML = '<option value="">All Shows</option>' +
+      (PACK.shows || []).map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    selShow.value = PREFS.show || '';
+    $('selDeck').value = PREFS.deck || 'due';
+
+    if (!activeFamilyGlyph && PACK.families.length) activeFamilyGlyph = PACK.families[0].g;
+    syncPrefButtons();
+    switchTab(activeTab);
+    buildQueue();
+  }
+
+  async function init() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Load open-license KanjiVG strokes (cached offline by Service Worker)
+    try {
+      const resp = await fetch('./strokes.json');
+      if (resp.ok) STROKES = await resp.json();
+    } catch (e) {
+      console.warn('Could not fetch strokes.json:', e);
+    }
+
+    // Load persisted IndexedDB state
+    try {
+      const [savedPack, savedSrs, savedStars, savedPrefs] = await Promise.all([
+        dbGet('pack'), dbGet('srs'), dbGet('stars'), dbGet('prefs')
+      ]);
+      if (savedSrs) SRS = savedSrs;
+      if (savedStars) STARS = savedStars;
+      if (savedPrefs) PREFS = Object.assign(PREFS, savedPrefs);
+      if (savedPack && savedPack.kanji) PACK = savedPack;
+    } catch (e) {
+      console.warn('IndexedDB init warning:', e);
+    }
+
+    // Wire UI handlers
+    $('mainNav').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => { if (PACK) switchTab(b.dataset.tab); };
+    });
+
+    $('btnCnKr').onclick = () => {
+      PREFS.cnkr = !PREFS.cnkr;
+      dbSet('prefs', PREFS);
+      syncPrefButtons();
+      if (!PACK) return;
+      if (activeTab === 'write') renderPrompt();
+      if (activeTab === 'explore') { renderExploreList($('exploreSearch').value); renderConstellation(activeFamilyGlyph); }
+      if (activeTab === 'bridges') renderBridges();
+    };
+
+    $('btnDataModal').onclick = openDataModal;
+    $('modalBackdrop').onclick = (e) => { if (e.target === $('modalBackdrop')) closeModal(); };
+
+    // Welcome drop/click
+    const drop = $('welcomeDrop');
+    drop.onclick = () => $('packFileInput').click();
+    drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('drag'); };
+    drop.ondragleave = () => drop.classList.remove('drag');
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('drag'); handlePackFile(e.dataTransfer.files[0]); };
+    $('packFileInput').onchange = (e) => { handlePackFile(e.target.files[0]); e.target.value = ''; };
+    $('backupFileInput').onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (d.srs) { SRS = d.srs; await dbSet('srs', SRS); }
+        if (d.stars) { STARS = d.stars; await dbSet('stars', STARS); }
+        if (d.prefs) { PREFS = Object.assign(PREFS, d.prefs); await dbSet('prefs', PREFS); }
+        syncPrefButtons();
+        closeModal();
+        showToast('Progress restored ✓', 'ok');
+      } catch (err) { alert('Restore failed: ' + err.message); }
+      e.target.value = '';
+    };
+
+    // Write controls
+    $('selDeck').onchange = (e) => { PREFS.deck = e.target.value; dbSet('prefs', PREFS); buildQueue(); };
+    $('selShow').onchange = (e) => { PREFS.show = e.target.value; dbSet('prefs', PREFS); buildQueue(); };
+    $('writeModeSeg').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        PREFS.writeMode = b.dataset.wmode;
+        dbSet('prefs', PREFS);
+        syncPrefButtons();
+        loadCurrentKanji();
+      };
+    });
+    $('btnSplitToggle').onclick = () => {
+      PREFS.split = !PREFS.split;
+      dbSet('prefs', PREFS);
+      syncPrefButtons();
+      renderSplitRail();
+      setTimeout(resizeCanvas, 50);
+    };
+    $('btnNextKanji').onclick = () => {
+      if (!activeQueue.length) return;
+      currentIdx = (currentIdx + 1) % activeQueue.length;
+      loadCurrentKanji();
+    };
+    $('btnStar').onclick = () => {
+      if (!currentKanji) return;
+      if (STARS[currentKanji]) delete STARS[currentKanji];
+      else STARS[currentKanji] = 1;
+      dbSet('stars', STARS);
+      renderPrompt();
+    };
+
+    $('btnUndo').onclick = () => {
+      if (PREFS.writeMode === 'guided') {
+        if (completedStrokes > 0) { completedStrokes--; renderSvgLayers(); }
+      } else {
+        freehandStrokes.pop();
+        renderSvgLayers();
+        redrawInkCanvas();
+      }
+    };
+    $('btnClear').onclick = () => {
+      completedStrokes = 0;
+      freehandStrokes = [];
+      renderSvgLayers();
+      redrawInkCanvas();
+    };
+    $('btnHint').onclick = () => {
+      if (PREFS.writeMode === 'guided') flashHintStroke(completedStrokes);
+      else flashHintStroke(Math.min(freehandStrokes.length, strokeSamples.length - 1));
+    };
+    $('btnAnimate').onclick = animateFullKanji;
+    $('btnGuide').onclick = () => {
+      const order = ['off', 'faint', 'full'];
+      PREFS.guide = order[(order.indexOf(PREFS.guide) + 1) % order.length];
+      dbSet('prefs', PREFS);
+      syncPrefButtons();
+      renderSvgLayers();
+    };
+    $('btnPencilOnly').onclick = () => {
+      PREFS.pencilOnly = !PREFS.pencilOnly;
+      dbSet('prefs', PREFS);
+      syncPrefButtons();
+    };
+    $('btnRevealFreehand').onclick = revealCurrentKanji;
+    $('srsBar').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => gradeSrs(currentKanji, Number(b.dataset.grade));
+    });
+
+    // Explore & Bridges listeners
+    $('exploreSearch').oninput = (e) => renderExploreList(e.target.value);
+    $('bridgeSubSeg').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        activeBridgeSub = b.dataset.bsub;
+        $('bridgeSubSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+        renderBridges();
+      };
+    });
+    $('selOriginTag').onchange = renderBridges;
+    $('bridgeSearch').oninput = renderBridges;
+
+    setupPointerEvents();
+    window.addEventListener('resize', resizeCanvas);
+
+    if (PACK) bootWithPack();
+    else {
+      syncPrefButtons();
+      $('viewWelcome').classList.remove('hidden');
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
